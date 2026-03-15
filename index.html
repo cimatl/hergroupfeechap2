@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>In-Class Facilitator · Small Group Discussion</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080705;--card:#1a1710;--card2:#221f12;
+  --g:#b8942a;--gl:#dbb84a;--gp:rgba(184,148,42,.11);--gb:rgba(184,148,42,.26);
+  --cream:#e8dcc8;--cdim:rgba(232,220,200,.62);--cfaint:rgba(232,220,200,.28);
+  --ok:#3a8a5c;--no:#8a3a3a;--r:11px;
+  --probe:#a78bfa;--probeb:rgba(139,92,246,.22);--probedim:rgba(167,139,250,.7);
+  --syn:#6abf8a;--synb:rgba(58,138,92,.22);--syndim:rgba(106,191,138,.7);
+  --disc:#6a9ed9;--discb:rgba(76,126,201,.22);--discdim:rgba(106,158,217,.7);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--cream);font-family:'Crimson Pro',Georgia,serif;min-height:100vh;overflow-x:hidden}
+
+/* TOP BAR */
+#tb{position:fixed;top:0;left:0;right:0;height:46px;background:rgba(8,7,5,.97);
+  border-bottom:1px solid var(--gb);backdrop-filter:blur(10px);
+  display:flex;align-items:center;padding:0 14px;gap:10px;z-index:200}
+#tb-back{font-family:'Cinzel',serif;font-size:10px;letter-spacing:.1em;color:var(--g);
+  background:transparent;border:1px solid var(--gb);border-radius:var(--r);
+  padding:5px 11px;cursor:pointer;transition:all .2s;display:none;flex-shrink:0;white-space:nowrap}
+#tb-back:hover{background:var(--gp)}
+#tb-title{font-family:'Cinzel',serif;font-size:11px;letter-spacing:.16em;color:var(--g);
+  flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tb-timer-wrap{display:none;align-items:center;gap:7px;flex-shrink:0}
+#tb-timer{font-family:'Cinzel',serif;font-size:13px;font-weight:700;letter-spacing:.08em;
+  color:var(--cream);min-width:44px;text-align:center}
+#tb-timer.warn{color:#f0a040;animation:pulse .9s infinite}
+#tb-timer.over{color:#d04040;animation:pulse .7s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.t-ctrl{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.1em;padding:4px 9px;
+  border-radius:var(--r);border:1px solid var(--gb);background:transparent;
+  color:var(--cdim);cursor:pointer;transition:all .18s;white-space:nowrap}
+.t-ctrl:hover{background:var(--gp);color:var(--cream)}
+.lw{background:var(--card);border:1px solid var(--gb);border-radius:99px;
+  padding:3px;display:flex;gap:2px;flex-shrink:0}
+.lb{font-family:'Cinzel',serif;font-size:10px;letter-spacing:.1em;padding:4px 10px;
+  border-radius:99px;border:none;cursor:pointer;transition:all .2s;color:var(--cdim);background:transparent}
+.lb.on{background:var(--g);color:#08070505;font-weight:700}
+
+/* PAGES */
+.page{display:none;min-height:calc(100vh - 46px);margin-top:46px}
+.page.active{display:block;animation:fi .28s ease both}
+#pg-home.active{display:flex;flex-direction:column}
+#pg-live.active{display:flex;flex-direction:column}
+@keyframes fi{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── HOME ── */
+#pg-home{padding:32px 20px 60px;max-width:880px;margin:0 auto}
+.hdr{text-align:center;margin-bottom:36px}
+.h-orn{font-size:11px;letter-spacing:.5em;color:var(--g);opacity:.35;margin-bottom:12px}
+.h-sup{font-family:'Cinzel',serif;font-size:10px;letter-spacing:.25em;color:var(--g);
+  opacity:.8;margin-bottom:6px}
+.h-t{font-family:'Cinzel',serif;font-size:clamp(18px,3vw,28px);font-weight:600;
+  color:var(--cream);line-height:1.2;margin-bottom:6px}
+.h-s{font-family:'IM Fell English',serif;font-size:clamp(13px,1.7vw,15.5px);
+  color:var(--cdim);font-style:italic;margin-bottom:16px}
+.h-div{width:100px;height:1px;background:linear-gradient(90deg,transparent,var(--g),transparent);
+  margin:0 auto 20px}
+
+/* mode legend */
+.mode-legend{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-bottom:32px}
+.ml-chip{display:flex;align-items:center;gap:5px;padding:5px 11px;border-radius:99px;
+  font-family:'Cinzel',serif;font-size:9px;letter-spacing:.1em;text-transform:uppercase;font-weight:600}
+.ml-chip.disc{background:var(--discb);border:1px solid rgba(76,126,201,.4);color:var(--disc)}
+.ml-chip.probe{background:var(--probeb);border:1px solid rgba(139,92,246,.4);color:var(--probe)}
+.ml-chip.syn{background:var(--synb);border:1px solid rgba(58,138,92,.4);color:var(--syn)}
+
+/* text cards */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:13px}
+.tcard{background:var(--card);border:1px solid var(--gb);border-radius:14px;
+  padding:20px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+.tcard::after{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.tcard:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,.45)}
+.tc-ico{font-size:24px;margin-bottom:9px}
+.tc-ref{font-family:'Cinzel',serif;font-size:11px;letter-spacing:.16em;font-weight:600;margin-bottom:4px}
+.tc-theme{font-family:'IM Fell English',serif;font-size:14px;line-height:1.5;
+  font-style:italic;color:var(--cdim);margin-bottom:12px}
+.tc-meta{font-size:12px;color:var(--cfaint);margin-bottom:12px}
+.tc-btn{width:100%;padding:10px;border:none;border-radius:var(--r);
+  color:#08070505;font-family:'Cinzel',serif;font-size:10px;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:all .2s}
+.tc-btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+
+/* ── TEXT SELECT (questions list) ── */
+#pg-qs{max-width:740px;margin:0 auto;padding:26px 20px 60px}
+.page-hdr{margin-bottom:20px}
+.p-ref{font-family:'Cinzel',serif;font-size:10px;letter-spacing:.2em;opacity:.65;margin-bottom:3px}
+.p-title{font-family:'Cinzel',serif;font-size:clamp(15px,2.4vw,21px);font-weight:600;
+  color:var(--cream);line-height:1.25;margin-bottom:14px}
+.passage-box{background:var(--card);border-left:3px solid var(--g);
+  border-radius:0 var(--r) var(--r) 0;padding:12px 16px;
+  font-size:14px;line-height:1.7;color:var(--cdim);font-style:italic;margin-bottom:18px}
+.q-tabs{display:flex;gap:6px;margin-bottom:9px}
+.q-tab{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.12em;text-transform:uppercase;
+  padding:5px 12px;border-radius:var(--r);border:1px solid var(--gb);
+  background:transparent;color:var(--cdim);cursor:pointer;transition:all .18s}
+.q-tab.on{background:var(--gp);color:var(--cream);border-color:var(--g)}
+.q-group{display:none}.q-group.on{display:block}
+.qrow{background:var(--card);border:1px solid var(--gb);border-radius:var(--r);
+  padding:12px 14px;margin-bottom:7px;cursor:pointer;transition:all .18s;
+  display:flex;align-items:flex-start;gap:11px}
+.qrow:hover{background:var(--gp);border-color:var(--g);transform:translateX(2px)}
+.qrow-n{font-family:'Cinzel',serif;font-size:13px;font-weight:600;color:var(--g);
+  flex-shrink:0;min-width:16px}
+.qrow-badge{font-family:'Cinzel',serif;font-size:8px;letter-spacing:.14em;text-transform:uppercase;
+  flex-shrink:0;padding:2px 7px;border-radius:99px;margin-top:2px}
+.qrow-badge.E{background:rgba(184,148,42,.14);color:var(--g);border:1px solid var(--gb)}
+.qrow-badge.H{background:rgba(76,126,201,.1);color:#6a9ed9;border:1px solid rgba(76,126,201,.22)}
+.qrow-txt{font-size:14px;line-height:1.5;color:var(--cdim);flex:1}
+.qrow-arr{color:var(--g);opacity:.4;flex-shrink:0;font-size:14px;margin-top:1px}
+
+/* ── LIVE QUESTION PAGE ── */
+#pg-live{padding:0;max-width:100%}
+.live-inner{max-width:860px;margin:0 auto;padding:24px 20px 60px;width:100%}
+
+/* question display — large */
+.live-ctx{font-family:'Cinzel',serif;font-size:10px;letter-spacing:.2em;
+  color:var(--g);opacity:.7;margin-bottom:6px}
+.live-q{font-size:clamp(16px,2.3vw,20px);line-height:1.65;color:var(--cream);
+  margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.05)}
+
+/* projector mode — fills screen */
+body.proj-mode .live-inner{max-width:100%;padding:32px 40px}
+body.proj-mode .live-q{font-size:clamp(20px,3.2vw,30px);line-height:1.55}
+body.proj-mode .live-ctx{font-size:12px}
+body.proj-mode #mode-grid{display:none}
+body.proj-mode #ai-section{display:none}
+body.proj-mode .live-passage{display:block!important}
+body.proj-mode #proj-toggle-txt{display:none}
+body.proj-mode #desk-toggle-txt{display:inline}
+
+/* projector passage display */
+.live-passage{display:none;background:var(--card);border-left:3px solid var(--g);
+  border-radius:0 var(--r) var(--r) 0;padding:12px 16px;
+  font-size:clamp(14px,2vw,17px);line-height:1.75;color:var(--cdim);
+  font-style:italic;margin-bottom:20px}
+
+/* MODE GRID */
+#mode-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:16px}
+.mbtn{display:flex;align-items:flex-start;gap:10px;padding:13px 14px;border-radius:var(--r);
+  border:1px solid;background:var(--card);cursor:pointer;
+  transition:all .2s;text-align:left;width:100%}
+.mbtn:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.mbtn-ico{font-size:16px;flex-shrink:0;margin-top:1px}
+.mbtn-lbl{font-family:'Cinzel',serif;font-size:10px;font-weight:600;
+  letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px}
+.mbtn-desc{font-size:12px;color:var(--cdim);line-height:1.35}
+.mbtn.disc{border-color:rgba(76,126,201,.3)}.mbtn.disc:hover{background:rgba(76,126,201,.08)}
+.mbtn.disc .mbtn-lbl{color:var(--disc)}
+.mbtn.probe{border-color:rgba(139,92,246,.3)}.mbtn.probe:hover{background:rgba(139,92,246,.07)}
+.mbtn.probe .mbtn-lbl{color:var(--probe)}
+.mbtn.syn{border-color:rgba(58,138,92,.3)}.mbtn.syn:hover{background:rgba(58,138,92,.07)}
+.mbtn.syn .mbtn-lbl{color:var(--syn)}
+
+/* AI SECTION */
+#ai-section{margin-top:4px}
+.ai-hdr{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.ai-badge{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.14em;text-transform:uppercase;
+  padding:3px 10px;border-radius:99px}
+.ai-badge.disc{background:var(--discb);color:var(--disc);border:1px solid rgba(76,126,201,.3)}
+.ai-badge.probe{background:var(--probeb);color:var(--probe);border:1px solid rgba(139,92,246,.3)}
+.ai-badge.syn{background:var(--synb);color:var(--syn);border:1px solid rgba(58,138,92,.3)}
+.ai-ref{font-size:12px;color:var(--cfaint);font-style:italic}
+#ai-body{background:var(--card);border:1px solid var(--gb);border-radius:var(--r);
+  padding:18px 20px;min-height:60px}
+.ai-txt{font-size:15.5px;line-height:1.75;color:var(--cdim)}
+.ai-txt strong{color:var(--cream)}.ai-txt em{color:var(--gl);font-style:italic}
+.ai-txt h3{font-family:'Cinzel',serif;font-size:11px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--g);margin:14px 0 5px}
+.ai-txt p{margin-bottom:10px}.ai-txt p:last-child{margin-bottom:0}
+.ai-txt ul{padding-left:16px;margin:6px 0}.ai-txt ul li{margin-bottom:5px}
+#ai-footer{display:none;gap:7px;margin-top:8px;flex-wrap:wrap}
+.ai-foot-btn{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.12em;text-transform:uppercase;
+  padding:5px 10px;border:1px solid var(--gb);border-radius:var(--r);
+  background:transparent;color:var(--cdim);cursor:pointer;transition:all .18s}
+.ai-foot-btn:hover{background:var(--gp);color:var(--cream)}
+
+/* loading dots */
+.loading-row{display:flex;align-items:center;gap:9px;color:var(--cdim);
+  font-style:italic;font-size:14px}
+.dots span{animation:ld .8s infinite;display:inline-block;width:5px;height:5px;
+  border-radius:50%;background:var(--g);margin:0 2px}
+.dots span:nth-child(2){animation-delay:.15s}
+.dots span:nth-child(3){animation-delay:.3s}
+@keyframes ld{0%,80%,100%{opacity:.18;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+
+/* error */
+.err-box{background:rgba(138,58,58,.1);border:1px solid rgba(138,58,58,.28);
+  border-radius:var(--r);padding:13px 15px;font-size:14px;color:rgba(232,220,200,.7);line-height:1.6}
+.err-box strong{color:var(--cream);display:block;margin-bottom:3px;
+  font-family:'Cinzel',serif;font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+
+/* PROJECTOR TOGGLE */
+#proj-bar{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.proj-btn{font-family:'Cinzel',serif;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
+  padding:6px 13px;border-radius:var(--r);border:1px solid var(--gb);
+  background:transparent;color:var(--cdim);cursor:pointer;transition:all .18s;
+  display:flex;align-items:center;gap:5px}
+.proj-btn:hover{background:var(--gp);color:var(--cream);border-color:var(--g)}
+.proj-btn.on{background:var(--gp);color:var(--cream);border-color:var(--g)}
+
+/* TIMER PRESETS */
+.timer-row{display:flex;gap:5px;flex-wrap:wrap}
+.t-pre{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.1em;padding:4px 9px;
+  border-radius:var(--r);border:1px solid var(--gb);background:transparent;
+  color:var(--cfaint);cursor:pointer;transition:all .18s}
+.t-pre:hover{background:var(--gp);color:var(--cream);border-color:var(--g)}
+.t-pre.on{background:var(--gp);color:var(--cream);border-color:var(--g)}
+
+@media(max-width:600px){
+  #mode-grid{grid-template-columns:1fr}
+  .tgrid{grid-template-columns:1fr}
+  #tb-timer-wrap{gap:5px}
+}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--gb);border-radius:99px}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div id="tb">
+  <button id="tb-back" onclick="goBack()">← Back</button>
+  <div id="tb-title">In-Class Facilitator</div>
+  <div id="tb-timer-wrap">
+    <div id="tb-timer">10:00</div>
+    <button class="t-ctrl" id="t-start" onclick="timerToggle()">▶ Start</button>
+    <button class="t-ctrl" onclick="timerReset()">↺</button>
+  </div>
+  <div class="lw">
+    <button class="lb on" onclick="setLang('en')">EN</button>
+    <button class="lb" onclick="setLang('ko')">한국어</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="pg-home" class="page active">
+  <div class="hdr">
+    <div class="h-orn">✦ · ✦ · ✦</div>
+    <div class="h-sup" id="h-sup">Biblical Hermeneutics · Week 3</div>
+    <div class="h-t" id="h-t">In-Class Small Group Facilitator</div>
+    <div class="h-s" id="h-s">Select a text · Launch a question · Facilitate live discussion</div>
+    <div class="h-div"></div>
+    <div class="mode-legend">
+      <span class="ml-chip disc">🗣 Discussion Prompt</span>
+      <span class="ml-chip probe">⚡ Socratic Probe</span>
+      <span class="ml-chip syn">◈ Synthesis</span>
+    </div>
+  </div>
+  <div class="tgrid" id="tgrid"></div>
+</div>
+
+<!-- QUESTIONS LIST -->
+<div id="pg-qs" class="page">
+  <div class="page-hdr">
+    <div class="p-ref" id="qs-ref"></div>
+    <div class="p-title" id="qs-title"></div>
+  </div>
+  <div class="passage-box" id="qs-passage"></div>
+  <div class="q-tabs">
+    <button class="q-tab on" id="qt-E" onclick="showTab('E')">Exegetical</button>
+    <button class="q-tab" id="qt-H" onclick="showTab('H')">Hermeneutical</button>
+  </div>
+  <div class="q-group on" id="qg-E"></div>
+  <div class="q-group" id="qg-H"></div>
+</div>
+
+<!-- LIVE QUESTION -->
+<div id="pg-live" class="page">
+  <div class="live-inner">
+
+    <div id="proj-bar">
+      <button class="proj-btn" id="proj-toggle" onclick="toggleProj()">
+        <span>⛶</span>
+        <span id="proj-toggle-txt">Projector Mode</span>
+        <span id="desk-toggle-txt" style="display:none">Facilitator Mode</span>
+      </button>
+      <div class="timer-row">
+        <span style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:.1em;color:var(--cfaint)">TIMER</span>
+        <button class="t-pre" onclick="setTimer(5)">5 min</button>
+        <button class="t-pre on" onclick="setTimer(10)">10 min</button>
+        <button class="t-pre" onclick="setTimer(15)">15 min</button>
+        <button class="t-pre" onclick="setTimer(20)">20 min</button>
+      </div>
+    </div>
+
+    <div class="live-ctx" id="live-ctx"></div>
+    <div class="live-passage" id="live-passage"></div>
+    <div class="live-q" id="live-q"></div>
+
+    <div id="mode-grid">
+      <button class="mbtn disc" onclick="runMode('discussion')">
+        <span class="mbtn-ico">🗣</span>
+        <div>
+          <div class="mbtn-lbl" id="md-disc-lbl">Discussion Prompt</div>
+          <div class="mbtn-desc" id="md-disc-desc">Generate a sub-question to open the group</div>
+        </div>
+      </button>
+      <button class="mbtn probe" onclick="runMode('probe')">
+        <span class="mbtn-ico">⚡</span>
+        <div>
+          <div class="mbtn-lbl" id="md-probe-lbl">Socratic Probe</div>
+          <div class="mbtn-desc" id="md-probe-desc">Strongest objection to the current consensus</div>
+        </div>
+      </button>
+      <button class="mbtn syn" onclick="runMode('synthesis')">
+        <span class="mbtn-ico">◈</span>
+        <div>
+          <div class="mbtn-lbl" id="md-syn-lbl">Synthesis</div>
+          <div class="mbtn-desc" id="md-syn-desc">Summarise threads · Close the discussion</div>
+        </div>
+      </button>
+    </div>
+
+    <div id="ai-section" style="display:none">
+      <div class="ai-hdr">
+        <span id="ai-badge" class="ai-badge disc"></span>
+        <span class="ai-ref" id="ai-ref"></span>
+      </div>
+      <div id="ai-body"></div>
+      <div id="ai-footer">
+        <button class="ai-foot-btn" id="regen-btn" onclick="regenMode()">↺ Regenerate</button>
+        <button class="ai-foot-btn" onclick="closeAI()" id="close-ai-btn">✕ Close</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// DATA — pulled directly from pre-class app
+// ═══════════════════════════════════════
+var TEXTS=[
+{id:'gen3',color:'#b8942a',
+ ref:'Genesis 3:1–13',
+ theme:{en:"The Spatial Question: 'Where Are You?'",ko:"공간적 질문: '네가 어디 있느냐?'"},
+ passage:{
+   en:"Now the serpent was more crafty than any other beast of the field… God called to the man and said, 'Where are you?' He said, 'I heard the sound of you in the garden, and I was afraid, because I was naked, and I hid myself.' (ESV)",
+   ko:"여호와 하나님이 아담을 부르시며 그에게 이르시되 네가 어디 있느냐 이르되 내가 동산에서 하나님의 소리를 듣고 내가 벗었으므로 두려워하여 숨었나이다 (개역개정)"
+ },
+ qs:[
+  {type:'E',n:1,
+   en:"The Hebrew term עָרוּם (arum, 'crafty,' 3:1) is nearly homophonic with עֵירֹם (eyrom, 'naked,' 2:25; 3:7). How does this lexical and phonetic connection function in the narrative? What does it suggest about the nature of what the serpent offers — and why does the text tie wisdom so tightly to vulnerability?",
+   ko:"히브리어 עָרוּם(아룸, '간교한', 3:1)은 עֵירֹם(에이롬, '벌거벗은', 2:25; 3:7)과 거의 동음어입니다. 이 어휘적·음성적 연결이 이야기에서 어떻게 기능합니까? 뱀이 제공하는 것의 본질에 대해 무엇을 암시하며, 왜 본문은 지혜를 취약성과 이렇게 긴밀하게 연결합니까?"},
+  {type:'E',n:2,
+   en:"God's question in 3:9 — אַיֶּכָּה ('Where are you?') — is addressed to someone God presumably already knows the location of. Analyze this as a rhetorical and pastoral act. What does it mean that God's first recorded words after the transgression are a spatial question rather than a moral accusation?",
+   ko:"3:9의 하나님의 질문 — אַיֶּכָּה('네가 어디 있느냐?') — 은 하나님이 이미 위치를 알고 있다고 추정되는 사람에게 던져집니다. 이것을 수사적·목회적 행위로 분석하십시오. 범죄 후 하나님의 첫 기록된 말씀이 도덕적 고발이 아닌 공간적 질문이라는 것은 무엇을 의미합니까?"},
+  {type:'E',n:3,
+   en:"Trace the blame sequence in vv.12–13: the man blames 'the woman whom you gave me' (implicating God); the woman blames the serpent; the serpent receives no opportunity to speak. How does this diffusion of responsibility function in the text? What does the serpent's lack of interrogation imply about the text's theology of moral accountability?",
+   ko:"12–13절의 책임 전가 순서를 추적하십시오: 남자는 '당신이 주신 여자'를 탓하고; 여자는 뱀을 탓하며; 뱀은 발언 기회를 받지 못합니다. 이 책임의 분산이 본문에서 어떻게 기능합니까?"},
+  {type:'H',n:1,
+   en:"If Genesis 3's primary diagnosis of sin is spatial-relational dislocation — hiding from God's presence, ruptured horizontal relationships, expulsion — rather than merely moral transgression, how does this shift how we think about salvation and formation? What does a 'spatial' soteriology look like in practice for your community?",
+   ko:"창세기 3장의 죄에 대한 일차적 진단이 공간적-관계적 이탈이라면, 이것이 구원과 형성에 대한 우리의 사고를 어떻게 변화시킵니까? 실천적으로 '공간적' 구원론은 당신의 공동체에서 어떤 모습입니까?"},
+  {type:'H',n:2,
+   en:"Korean theology has developed 한 (han) as a condition of unresolved corporate grief, injustice without outlet, and deep spiritual displacement. Where do you see 한 in the Genesis 3 narrative — in the characters, in God's response, in the aftermath? What does the biblical text illuminate about 한 that cultural experience alone cannot name?",
+   ko:"한국 신학은 한(恨)을 해결되지 않은 집단적 슬픔, 출구 없는 불의, 깊은 영적 이탈의 조건으로 발전시켰습니다. 창세기 3장에서 어디서 한을 봅니까? 성경 본문은 문화적 경험만으로는 명명할 수 없는 한에 대해 무엇을 밝혀줍니까?"},
+  {type:'H',n:3,
+   en:"'Where are you?' is God's foundational question to everyone in Transitional Space — hiding in the in-between of HOME and EXILE. In the WHERE–WHO–WHAT framework, this question precedes all others. Where are you in the 2×3 field right now? What would it mean to step out of hiding and answer that question honestly in your community?",
+   ko:"'네가 어디 있느냐?'는 전환 공간에 있는 모든 사람에게 던져지는 하나님의 근본적 질문입니다. WHERE–WHO–WHAT 틀에서 이 질문은 모든 질문에 앞섭니다. 지금 당신은 어디에 있습니까?"}
+ ]
+},
+{id:'phil2',color:'#4c7ec9',
+ ref:'Philippians 2:6–11',
+ theme:{en:"The Kenotic Descent: Power through Self-Emptying",ko:"케노시스적 하강: 자기 비움을 통한 능력"},
+ passage:{
+   en:"…who, though he was in the form of God, did not count equality with God a thing to be grasped, but emptied himself, by taking the form of a servant… humbled himself by becoming obedient to the point of death, even death on a cross. Therefore God has highly exalted him… (ESV)",
+   ko:"그는 근본 하나님의 본체시나 하나님과 동등됨을 취할 것으로 여기지 아니하시고 오히려 자기를 비워 종의 형체를 가지사… 자기를 낮추시고 죽기까지 복종하셨으니 곧 십자가에 죽으심이라 (개역개정)"
+ },
+ qs:[
+  {type:'E',n:1,
+   en:"The participle ὑπάρχων (v.6) can be translated concessive ('although he was in the form of God'), causal ('because he was'), or temporal ('when he was'). Which reading has the strongest grammatical and contextual warrant? What are the distinct Christological implications of each for the eternal Son's divine status and the logic of the incarnation?",
+   ko:"6절의 분사 ὑπάρχων은 양보적('비록'), 원인적('이기 때문에'), 시간적('이셨을 때')으로 번역될 수 있습니다. 어느 독해가 가장 강한 문법적·문맥적 근거를 가집니까? 각각의 기독론적 함의는 무엇입니까?"},
+  {type:'E',n:2,
+   en:"The word ἁρπαγμός (harpagmos, v.6) is extremely rare in Greek literature. Two main options: (a) Christ did not try to seize equality with God he did not yet have; (b) Christ did not exploit equality with God for his own advantage. Which reading of ἁρπαγμός is more consistent with the literary context? How does this choice shape the whole movement of the hymn?",
+   ko:"ἁρπαγμός(하르파그모스, 6절)는 두 가지 해석으로 나뉩니다: (a) 아직 갖지 않은 동등성을 탈취하려 하지 않았다; (b) 자신의 이익을 위해 동등성을 착취할 것으로 여기지 않았다. 어느 독해가 문학적 문맥과 더 일치합니까?"},
+  {type:'E',n:3,
+   en:"Paul quotes Isaiah 45:23 LXX in vv.10–11 — where YHWH declares every knee will bow to YHWH alone. By applying this YHWH-text directly to Jesus, what theological claim is made about Jesus' identity? How does this function within the monotheistic framework of early Jewish Christianity?",
+   ko:"바울은 10–11절에서 사 45:23 LXX를 인용합니다. 이 YHWH-본문을 예수에게 직접 적용함으로써, 예수의 정체성에 대해 어떤 신학적 주장이 이루어집니까? 초기 유대 기독교의 유일신론적 틀 안에서 어떻게 기능합니까?"},
+  {type:'H',n:1,
+   en:"Paul uses the highest Christology in his letters not to teach doctrine per se, but to address a concrete community ethics problem: disunity (2:1–4). What does it mean that the strongest theological statement Paul makes is deployed in service of community relationships? How does this challenge theological education that separates doctrine from community ethics?",
+   ko:"바울은 가장 높은 기독론을 교리 자체가 아니라 불화(2:1–4)라는 공동체 윤리 문제를 다루기 위해 사용합니다. 가장 강력한 신학적 진술이 공동체 관계를 위해 사용된다는 것은 무엇을 의미합니까?"},
+  {type:'H',n:2,
+   en:"The kenosis of Christ — movement from HOME through BRIDGE to EXILE (cross/death) and back — is the paradigm for ministry. In Korean ecclesial culture, where hierarchy and honor are deeply embedded, what specific forms does kenotic practice demand? What are the structural resistances, and what would genuine kenosis cost in your context?",
+   ko:"그리스도의 케노시스 — HOME에서 BRIDGE를 거쳐 EXILE로, 그리고 귀환 — 는 사역의 패러다임입니다. 위계와 명예가 깊이 내재된 한국 교회 문화에서, 케노시스적 실천은 어떤 구체적인 형태를 요구합니까?"},
+  {type:'H',n:3,
+   en:"The confession 'Jesus Christ is Lord' (v.11) was politically explosive in Philippi — claiming for Jesus the title Rome reserved for Caesar. In what contexts today is the same confession genuinely counter-cultural rather than merely conventional? Where does your community's confession of Christ's lordship require something that costs you socially, institutionally, or professionally?",
+   ko:"'예수 그리스도는 주이시다'(11절)라는 고백은 빌립보에서 정치적으로 폭발적이었습니다. 오늘날 어떤 상황에서 동일한 고백이 진정으로 반문화적입니까? 당신의 공동체에서 그 고백이 대가를 치르게 하는 곳은 어디입니까?"}
+ ]
+},
+{id:'lk15',color:'#5a9a6c',
+ ref:'Luke 15:11–24',
+ theme:{en:"Return from the Far Country: Encounter in Transitional Space",ko:"먼 나라에서의 귀환: 전환 공간에서의 만남"},
+ passage:{
+   en:"…And he arose and came to his father. But while he was still a long way off, his father saw him and felt compassion, and ran and embraced him and kissed him. And the son said to him, 'Father, I have sinned against heaven and before you. I am no longer worthy to be called your son.' (ESV)",
+   ko:"이에 일어나서 아버지께로 돌아가니라 아직도 거리가 먼데 아버지가 그를 보고 측은히 여겨 달려가 목을 안고 입을 맞추니 아들이 이르되 아버지 내가 하늘과 아버지께 죄를 지었사오니 지금부터는 아버지의 아들이라 일컬음을 감당하지 못하겠나이다 (개역개정)"
+ },
+ qs:[
+  {type:'E',n:1,
+   en:"The phrase 'he came to himself' (εἰς ἑαυτὸν δὲ ἐλθών, v.17) is a Hellenistic idiom for coming to one's senses. Is the son's soliloquy (vv.17–19) genuine repentance, pragmatic self-interest ('I am dying of hunger'), or something more ambiguous? How does the parable's theological meaning change depending on which reading you adopt — and does the father's response suggest the distinction matters to him?",
+   ko:"'이에 스스로 돌이켜'(εἰς ἑαυτὸν δὲ ἐλθών, 17절)는 헬레니즘 관용어입니다. 아들의 독백(17–19절)은 진정한 회개입니까, 실용적 자기 이익입니까, 더 모호한 무언가입니까? 어떤 독해를 택하느냐에 따라 비유의 신학적 의미가 어떻게 변합니까?"},
+  {type:'E',n:2,
+   en:"The verb σπλαγχνίζομαι (splagchnizomai, v.20) derives from σπλάγχνα (intestines) — the ancient seat of deep emotion. This term in the Synoptics appears only when applied to Jesus himself or to Father-figures in his parables. How does the physicality and intensity of this word shape the theological portrait of the father? What is Luke communicating about the character of God?",
+   ko:"동사 σπλαγχνίζομαι(스플랑크니조마이, 20절)는 깊은 감정의 고대적 자리인 σπλάγχνα(내장)에서 유래합니다. 공관복음에서 이 용어는 예수 자신이나 그의 비유 속 아버지 형상에 적용될 때만 나타납니다. 이 단어의 신체성이 아버지에 대한 신학적 묘사를 어떻게 형성합니까?"},
+  {type:'E',n:3,
+   en:"Compare the speech the son prepares (vv.18–19: '…make me like one of your hired servants') with the speech he actually delivers (v.21). The father interrupts before the son can complete his prepared speech — specifically before 'make me like one of your servants.' What is the narrative and theological significance of this interruption?",
+   ko:"아들이 준비한 말(18–19절)과 실제로 전달하는 말(21절)을 비교하십시오. 아버지는 아들이 '품꾼 중 하나로 여기소서' 전에 끊습니다. 이 중단의 서사적·신학적 의미는 무엇입니까?"},
+  {type:'H',n:1,
+   en:"The parable's turning point occurs in Transitional Space — the far country, the in-between — not in the father's house or in absolute destitution. Divine encounter and transformative movement happen in the in-between, not at either settled pole. How does this challenge spiritual formation models that locate transformation primarily at 'arrival' (conversion, baptism, sanctification)?",
+   ko:"이 비유의 전환점은 전환 공간 — 먼 나라, 중간 — 에서 일어납니다. 신적 만남과 변혁적 움직임이 중간에서 일어납니다. 이것이 변환을 주로 '도착 지점'(회심, 세례, 성화)에 위치시키는 영적 형성 모델에 어떤 도전을 줍니까?"},
+  {type:'H',n:2,
+   en:"In Korean relational culture, 정 (jeong) — deep affective bond formed through shared presence, hardship, and time — illuminates the father's behavior: he never stopped watching the road. How does 정 as a cultural-interpretive lens enrich the parable's portrait of the father? And what does the parable do to 정 — what does it add, correct, or push beyond?",
+   ko:"한국 관계 문화에서 정(情) — 공유된 임재, 고난, 시간을 통해 형성된 깊은 정서적 유대 — 은 아버지의 행동을 조명합니다. 문화적-해석적 렌즈로서의 정이 비유의 묘사를 어떻게 풍부하게 합니까? 이 비유는 정에 무엇을 더하거나, 수정하거나, 밀고 나아갑니까?"},
+  {type:'H',n:3,
+   en:"The parable ends with the older son outside the feast (vv.25–32), his question unanswered. In Luke's literary context (Pharisees watching in 15:1–2), who is the older son — and what invitation does the open ending extend to them? In your community today, who is the older son — and what would it cost them to enter the feast?",
+   ko:"이 비유는 잔치 밖에 있는 큰 아들(25–32절)로 끝나며, 그의 문제는 미답으로 남겨집니다. 오늘 당신의 공동체에서, 큰 아들은 누구이며 잔치에 들어가는 것은 그들에게 무엇을 대가로 합니까?"}
+ ]
+}
+];
+
+// ═══════════════════════════════════════
+// AI SYSTEM PROMPTS — in-class facilitator versions
+// ═══════════════════════════════════════
+var SYSTEMS={
+  discussion:"You are assisting a professor facilitating live small-group biblical discussion in a seminary classroom. A group has been given a question. Your task is to generate ONE focused sub-question that will:\n1. Break open a group that has gone silent or is circling the surface\n2. Force engagement with the specific textual or linguistic detail that makes this question hard\n3. Be speakable aloud by the professor in 10 seconds\n\nFormat:\n### The Sub-Question\nState it simply and directly — one sentence, designed to be spoken aloud.\n### Why It Works\nOne sentence explaining what textual layer it presses.\n### If Still Stuck\nA single concrete observation from the text to read aloud.\n\nAround 120 words total. Be concise — this is for live classroom use.",
+
+  probe:"You are assisting a professor facilitating live small-group biblical discussion. The group has likely reached a comfortable consensus. Your task: generate the STRONGEST POSSIBLE objection to the most obvious reading of this question.\n\n### The Objection\nState the strongest counter-position — one or two crisp sentences.\n### Its Best Evidence\nThe textual, grammatical, or historical evidence that makes this objection genuinely hard to dismiss. Name a scholar if relevant.\n### The Productive Tension\nFrame the conflict as a question to hold, not resolve.\n\nAround 160 words. This is not an answer — it is a disruption. Make the comfortable reading uncomfortable.",
+
+  synthesis:"You are assisting a professor closing a small-group biblical discussion in a seminary classroom. Generate a synthesis that:\n\n### The Exegetical Thread\nOne sentence naming the most important textual observation the group should have surfaced.\n### The Hermeneutical Thread\nOne sentence naming the interpretive move from ancient text to contemporary world.\n### Formation Closing\nTwo questions to close: one that brings it to the individual, one that brings it to the community. Each one sentence.\n\nAround 150 words. Warm but substantive. The goal is to send students away with something to carry, not a tidy resolution."
+};
+
+var MODENAMES={
+  en:{discussion:'Discussion Prompt',probe:'Socratic Probe',synthesis:'Synthesis'},
+  ko:{discussion:'토론 프롬프트',probe:'소크라테스식 질문',synthesis:'종합'}
+};
+var MODECOLORS={discussion:'disc',probe:'probe',synthesis:'syn'};
+
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+var L='en', curTxt=null, curQ=null, lastMode=null;
+var timerSec=600, timerRunning=false, timerInterval=null, timerTarget=600;
+
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+function goTo(id){
+  document.querySelectorAll('.page').forEach(function(p){
+    p.classList.remove('active');
+    p.style.display='';
+  });
+  var pg=document.getElementById('pg-'+id);
+  if(pg) pg.classList.add('active');
+  window.scrollTo(0,0);
+  var bb=document.getElementById('tb-back');
+  var tw=document.getElementById('tb-timer-wrap');
+  bb.style.display='none';
+  tw.style.display='none';
+  var tt=document.getElementById('tb-title');
+  if(id==='qs'){
+    bb.style.display='';
+    bb.textContent='← '+(L==='en'?'Texts':'본문 목록');
+    tt.textContent=curTxt?curTxt.ref:'';
+  } else if(id==='live'){
+    bb.style.display='';
+    bb.textContent='← '+(L==='en'?'Questions':'질문 목록');
+    tt.textContent=curTxt?curTxt.ref:'';
+    tw.style.display='flex';
+  } else {
+    tt.textContent=L==='en'?'In-Class Facilitator':'수업 내 진행자 앱';
+  }
+}
+function goBack(){
+  if(document.getElementById('pg-live').classList.contains('active')){
+    timerStop(); goTo('qs');
+  } else {
+    goTo('home');
+  }
+}
+
+// ═══════════════════════════════════════
+// LANGUAGE
+// ═══════════════════════════════════════
+function setLang(l){
+  L=l;
+  document.querySelectorAll('.lb').forEach(function(b){b.classList.remove('on')});
+  document.querySelector('.lb:'+(l==='en'?'first':'last')+'-child').classList.add('on');
+  renderHome();
+  if(curTxt&&document.getElementById('pg-qs').classList.contains('active')) renderQS(curTxt);
+  if(curQ&&document.getElementById('pg-live').classList.contains('active')) renderLive(curQ);
+}
+
+// ═══════════════════════════════════════
+// HOME
+// ═══════════════════════════════════════
+function renderHome(){
+  document.getElementById('h-sup').textContent=L==='en'?'Biblical Hermeneutics · Week 3':'성경 해석학 · 3주차';
+  document.getElementById('h-t').textContent=L==='en'?'In-Class Small Group Facilitator':'수업 내 소그룹 진행자';
+  document.getElementById('h-s').textContent=L==='en'?'Select a text · Launch a question · Facilitate live discussion':'본문 선택 · 질문 시작 · 실시간 토론 진행';
+  var g=document.getElementById('tgrid');
+  g.innerHTML='';
+  TEXTS.forEach(function(t){
+    var d=document.createElement('div');
+    d.className='tcard';
+    d.innerHTML=
+      '<style>.tcard-'+t.id+'::after{background:'+t.color+'}</style>'+
+      '<div class="tc-ico" style="color:'+t.color+'">'+(t.id==='gen3'?'✦':t.id==='phil2'?'◈':'◉')+'</div>'+
+      '<div class="tc-ref" style="color:'+t.color+'">'+t.ref+'</div>'+
+      '<div class="tc-theme">'+(L==='en'?t.theme.en:t.theme.ko)+'</div>'+
+      '<div class="tc-meta">'+(L==='en'?'6 questions · 3 Exegetical · 3 Hermeneutical':'6문항 · 주해 3 · 해석학 3')+'</div>'+
+      '<button class="tc-btn" style="background:linear-gradient(135deg,'+t.color+','+t.color+'88)">'+(L==='en'?'Open Questions →':'질문 열기 →')+'</button>';
+    d.style.setProperty('--tc-color', t.color);
+    d.querySelector('.tc-btn').onclick=function(){openText(t.id)};
+    g.appendChild(d);
+  });
+}
+
+// ═══════════════════════════════════════
+// QUESTIONS LIST
+// ═══════════════════════════════════════
+function openText(id){
+  curTxt=TEXTS.find(function(t){return t.id===id});
+  renderQS(curTxt);
+  goTo('qs');
+}
+function renderQS(t){
+  document.getElementById('qs-ref').textContent=t.ref;
+  document.getElementById('qs-ref').style.color=t.color;
+  document.getElementById('qs-title').textContent=L==='en'?t.theme.en:t.theme.ko;
+  document.getElementById('qs-title').style.color=t.color;
+  document.getElementById('qs-passage').textContent=L==='en'?t.passage.en:t.passage.ko;
+  var eg=document.getElementById('qg-E'), hg=document.getElementById('qg-H');
+  eg.innerHTML=''; hg.innerHTML='';
+  t.qs.forEach(function(q){
+    var d=document.createElement('div');
+    d.className='qrow';
+    d.onclick=function(){openQ(q)};
+    var prev=L==='en'?q.en.substring(0,100)+'…':q.ko.substring(0,50)+'…';
+    d.innerHTML=
+      '<div class="qrow-n">'+q.n+'</div>'+
+      '<span class="qrow-badge '+q.type+'">'+q.type+'</span>'+
+      '<div class="qrow-txt">'+prev+'</div>'+
+      '<div class="qrow-arr">›</div>';
+    (q.type==='E'?eg:hg).appendChild(d);
+  });
+  showTab('E');
+  document.getElementById('qt-E').textContent=L==='en'?'Exegetical (E1–E3)':'주해 (E1–E3)';
+  document.getElementById('qt-H').textContent=L==='en'?'Hermeneutical (H1–H3)':'해석학 (H1–H3)';
+}
+function showTab(t){
+  ['E','H'].forEach(function(k){
+    document.getElementById('qt-'+k).classList.toggle('on',k===t);
+    document.getElementById('qg-'+k).classList.toggle('on',k===t);
+  });
+}
+
+// ═══════════════════════════════════════
+// LIVE QUESTION
+// ═══════════════════════════════════════
+function openQ(q){
+  curQ=q; lastMode=null;
+  timerStop(); timerSec=timerTarget; renderTimer();
+  closeAI();
+  renderLive(q);
+  goTo('live');
+}
+function renderLive(q){
+  var typeLabel=q.type==='E'?(L==='en'?'Exegetical':'주해'):(L==='en'?'Hermeneutical':'해석학');
+  document.getElementById('live-ctx').textContent=
+    curTxt.ref+' · '+typeLabel+' Q'+q.n+' · '+(L==='en'?'Live Discussion':'실시간 토론');
+  document.getElementById('live-q').textContent=L==='en'?q.en:q.ko;
+  document.getElementById('live-passage').textContent=L==='en'?curTxt.passage.en:curTxt.passage.ko;
+  // update mode button labels
+  document.getElementById('md-disc-lbl').textContent=L==='en'?'Discussion Prompt':'토론 프롬프트';
+  document.getElementById('md-disc-desc').textContent=L==='en'?'Generate a sub-question to open the group':'그룹을 열어줄 세부 질문 생성';
+  document.getElementById('md-probe-lbl').textContent=L==='en'?'Socratic Probe':'소크라테스식 질문';
+  document.getElementById('md-probe-desc').textContent=L==='en'?'Strongest objection to the current consensus':'현재 합의에 대한 가장 강력한 반론';
+  document.getElementById('md-syn-lbl').textContent=L==='en'?'Synthesis':'종합';
+  document.getElementById('md-syn-desc').textContent=L==='en'?'Summarise threads · Close the discussion':'토론 흐름 정리 · 마무리';
+  document.getElementById('close-ai-btn').textContent=L==='en'?'✕ Close':'✕ 닫기';
+}
+
+// ═══════════════════════════════════════
+// PROJECTOR MODE
+// ═══════════════════════════════════════
+function toggleProj(){
+  var on=document.body.classList.toggle('proj-mode');
+  document.getElementById('proj-toggle').classList.toggle('on',on);
+}
+
+// ═══════════════════════════════════════
+// TIMER
+// ═══════════════════════════════════════
+function setTimer(min){
+  timerStop();
+  timerSec=min*60; timerTarget=timerSec;
+  renderTimer();
+  document.querySelectorAll('.t-pre').forEach(function(b){
+    b.classList.toggle('on',b.textContent.trim()===min+' min');
+  });
+}
+function timerToggle(){
+  if(timerRunning) timerStop(); else timerStart();
+}
+function timerStart(){
+  if(timerSec<=0) timerSec=timerTarget;
+  timerRunning=true;
+  document.getElementById('t-start').textContent=L==='en'?'⏸ Pause':'⏸ 일시정지';
+  timerInterval=setInterval(function(){
+    timerSec--;
+    renderTimer();
+    if(timerSec<=0){timerStop(); timerSec=0; renderTimer();}
+  },1000);
+}
+function timerStop(){
+  timerRunning=false;
+  clearInterval(timerInterval);
+  document.getElementById('t-start').textContent=L==='en'?'▶ Start':'▶ 시작';
+}
+function timerReset(){
+  timerStop(); timerSec=timerTarget; renderTimer();
+}
+function renderTimer(){
+  var m=Math.floor(Math.abs(timerSec)/60);
+  var s=Math.abs(timerSec)%60;
+  var prefix=timerSec<0?'-':'';
+  var el=document.getElementById('tb-timer');
+  el.textContent=prefix+m+':'+(s<10?'0':'')+s;
+  el.className='';
+  if(timerSec<=0) el.className='over';
+  else if(timerSec<=60) el.className='warn';
+}
+
+// ═══════════════════════════════════════
+// AI MODES
+// ═══════════════════════════════════════
+async function runMode(mode){
+  lastMode=mode;
+  var qtext=L==='en'?curQ.en:curQ.ko;
+  var userMsg='Text: '+curTxt.ref+'\nQuestion: '+qtext;
+
+  var sec=document.getElementById('ai-section');
+  sec.style.display='block';
+  document.getElementById('ai-footer').style.display='none';
+  document.getElementById('ai-badge').className='ai-badge '+MODECOLORS[mode];
+  document.getElementById('ai-badge').textContent=MODENAMES[L][mode];
+  document.getElementById('ai-ref').textContent=curTxt.ref;
+  document.getElementById('ai-body').innerHTML=
+    '<div class="loading-row"><div class="dots"><span></span><span></span><span></span></div>'+
+    '<span>'+(L==='en'?'Generating…':'생성 중…')+'</span></div>';
+  sec.scrollIntoView({behavior:'smooth',block:'nearest'});
+
+  try{
+    var resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:SYSTEMS[mode],
+        messages:[{role:'user',content:userMsg}]
+      })
+    });
+    if(!resp.ok) throw new Error('HTTP '+resp.status);
+    var data=await resp.json();
+    var text=(data.content&&data.content[0]&&data.content[0].text)||'No response.';
+    document.getElementById('ai-body').innerHTML='<div class="ai-txt">'+fmt(text)+'</div>';
+    document.getElementById('ai-footer').style.display='flex';
+    document.getElementById('regen-btn').textContent=L==='en'?'↺ Regenerate':'↺ 재생성';
+  }catch(e){
+    document.getElementById('ai-body').innerHTML=
+      '<div class="err-box"><strong>'+(L==='en'?'Connection Notice':'연결 안내')+'</strong>'+
+      (L==='en'?
+        'AI modes require an active connection to the Anthropic API. If running this file locally (file://), open via a local server (<code>python -m http.server</code>) or within Claude.ai. All text content is fully available offline.':
+        'AI 모드는 Anthropic API 연결이 필요합니다. 로컬 파일(file://)에서는 로컬 서버(<code>python -m http.server</code>)를 통해 열거나 Claude.ai 환경 내에서 사용하십시오. 모든 텍스트 콘텐츠는 오프라인에서 이용 가능합니다.')+
+      '</div>';
+  }
+}
+
+function regenMode(){if(lastMode)runMode(lastMode)}
+function closeAI(){
+  document.getElementById('ai-section').style.display='none';
+}
+
+function fmt(t){
+  return t
+    .replace(/^### (.+)$/gm,'<h3>$1</h3>')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g,'<em>$1</em>')
+    .replace(/^[-•] (.+)$/gm,'<li>$1</li>')
+    .replace(/(<li>[\s\S]*?<\/li>)+/g,function(m){return '<ul>'+m+'</ul>'})
+    .split(/\n\n+/).filter(function(p){return p.trim()})
+    .map(function(p){
+      p=p.trim();
+      if(p.startsWith('<h3>')||p.startsWith('<ul>')) return p;
+      return '<p>'+p+'</p>';
+    }).join('');
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+renderHome();
+goTo('home');
+</script>
+</body>
+</html>
